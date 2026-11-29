@@ -1,0 +1,18 @@
+# Optional build with the named contexts supplied by scripts/offline/build.py.
+FROM offlinenode
+WORKDIR /app/backend/services
+COPY ./backend/services/package.json ./backend/services/yarn.lock ./
+RUN --network=none --mount=type=bind,from=offlineinputs,target=/inputs set -eu; \
+    test ! -e node_modules; \
+    mkdir /opt/yarn-inputs; \
+    tar -xzf /inputs/yarn-cache.tar.gz -C /opt/yarn-inputs; \
+    before=$(sha256sum yarn.lock); \
+    yarn install --offline --frozen-lockfile --non-interactive --cache-folder /opt/yarn-inputs; \
+    test "$before" = "$(sha256sum yarn.lock)"; \
+    test -d node_modules; \
+    rm -rf /opt/yarn-inputs
+COPY ./backend/services ./
+RUN --network=none yarn build
+ENV NODE_ENV=production
+RUN --network=none yarn cache clean
+CMD ["node", "dist/main.js"]
