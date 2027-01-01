@@ -9,16 +9,13 @@ import { SQSClient, SendMessageCommand } from "@aws-sdk/client-sqs";
 
 @Injectable()
 export class AsyncOperationsQueueService implements AsyncOperationsInterface {
-  private emailDisabled: boolean;
   private sqs = new SQSClient({});
 
   constructor(
     private configService: ConfigService,
     private logger: Logger,
     private helperService: HelperService
-  ) {
-    this.emailDisabled = this.configService.get<boolean>("email.disabled");
-  }
+  ) {}
   public tx: AsyncAction[] = [];
 
   public async flushTx(): Promise<boolean> {
@@ -47,12 +44,6 @@ export class AsyncOperationsQueueService implements AsyncOperationsInterface {
     ) {
       this.logger.log(`Dropping sync event ${action.actionType} due to sync disabled`);
       return false;
-    }
-
-    if (action.actionType === AsyncActionType.Email) {
-      if (this.emailDisabled) {
-        return false;
-      }
     }
 
     if (
