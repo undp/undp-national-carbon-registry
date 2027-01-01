@@ -63,6 +63,15 @@ export class EmailService {
   }
 
   async sendEmail(emailDataObj: any): Promise<any> {
+    if (emailDataObj?.sender && this.emailDisabled) {
+      // README recovery: grep national logs for "Password (temporary)".
+      this.logger.log(
+        `Password (temporary) email disabled; to=${emailDataObj.sender} body=${
+          emailDataObj.emailBody ?? ""
+        }`
+      );
+      return;
+    }
     if (emailDataObj?.sender && !this.emailDisabled) {
       const attachments = await this.resolveAttachments(
         emailDataObj?.attachments

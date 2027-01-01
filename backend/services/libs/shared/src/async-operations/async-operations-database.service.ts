@@ -10,17 +10,13 @@ import { AsyncAction, AsyncOperationsInterface } from "./async-operations.interf
 
 @Injectable()
 export class AsyncOperationsDatabaseService implements AsyncOperationsInterface {
-  private emailDisabled: boolean;
-
   constructor(
     private configService: ConfigService,
     private logger: Logger,
     @InjectRepository(AsyncActionEntity)
     private asyncActionRepo: Repository<AsyncActionEntity>,
     private helperService: HelperService
-  ) {
-    this.emailDisabled = this.configService.get<boolean>("email.disabled");
-  }
+  ) {}
 
   public tx: AsyncAction[] = [];
 
@@ -49,10 +45,6 @@ export class AsyncOperationsDatabaseService implements AsyncOperationsInterface 
     ) {
       this.logger.log(`Dropping sync event ${action.actionType} due to sync disabled`);
       return false;
-    }
-
-    if (action.actionType === AsyncActionType.Email) {
-      if (this.emailDisabled) return false;
     }
 
     if (
